@@ -1,0 +1,64 @@
+# billcount backend — AI 记账小程序服务端
+
+FastAPI + LangGraph + PostgreSQL/pgvector。架构铁律：**LLM 只产出候选，一切执行/落库由后端校验层把关**。
+
+## 运行
+
+```bash
+python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
+# 国内网络建议: pip -i https://mirrors.aliyun.com/pypi/simple/ <pkg>
+cp .env.example .env        # 填 OPENAI_API_KEY 等
+docker compose up -d        # postgres16+pgvector (见项目根, 后续模块提供)
+
+# 初始化库(按序执行):
+psql "$DATABASE_URL" -f migrations/sql/0001_init.sql   # 五表最小集 + embedding/HNSW
+psql "$DATABASE_URL" -f migrations/sql/0002_user_context.sql
+psql "$DATABASE_URL" -f migrations/sql/0003_txn_account.sql
+
+.venv/Scripts/uvicorn app.main:app --reload --port 8000
+pytest tests -q             # 全离线单测(零网络零数据库), 145 项
+```
+
+## LangGraph 拓扑
+
+```
+START → intent_router ─┬─ structured_query → sql_agent 子图(rewrite→schema→generate→validate→execute→reflect)
+                       ├─ semantic_query  → rag 子图(embed→retrieve→generate|no_context)
+                       └─ record_transaction → recorder 子图(extract→validate→reflect, ≤1次回喂)
+                                                    └→ 仅产出 proposal 卡片, 永不写库
+```
+
+安全层要点：意图置信度 <0.6 降级 semantic_query；SQL 必过 `sql_guard` 五防线（仅 SELECT/禁多语句/禁 DDL/DML/强制 `:user_id` 占位符/表白名单），执行层只读事务恒回滚；RAG 回答带数值溯源审计；记账落库唯一入口是 `POST /transactions/confirm`（对客户端回传值重新全量规则校验）。
+
+## REST 接口（前缀 /api/v1，除 login 外均需 `Authorization: Bearer`）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/auth/login` | wx code（无 AppID 时用 `dev:<标识>`）→ JWT |
+| POST | `/chat/stream` | SSE：meta/progress/data/proposal/token/done/error |
+| POST | `/transactions/confirm` | 确认卡片落库（规则层唯一裁判） |
+| GET/DELETE | `/transactions[/{id}]` | 流水列表 / 删除（强制 user_id） |
+| GET/PUT/DELETE | `/budgets[/{id}]` | 预算 CRUD（(category,period) 幂等 upsert，联动 RAG 向量刷新） |
+| GET | `/stats/summary?month=YYYY-MM` | 月度收支/分类占比/预算达成（纯 SQL+纯函数，不经 LLM） |
+| GET | `/stats/trend?months=6&end_month=` | 近 N 月收支趋势（补零对齐） |
+| GET/POST | `/sessions`，GET `/sessions/{id}/messages` | 会话（越权静默新建/404） |
+
+user_id 一律取自 JWT `sub`；请求体伪造的身份字段全部忽略。
+
+## 云服务器部署(Docker Compose)
+
+```bash
+# 项目根目录(含 docker-compose.yml):
+cp .env.production.example .env   # 填 POSTGRES_PASSWORD / JWT_SECRET / OPENAI_* / WX_*
+mkdir -p deploy/certs             # 放置 fullchain.pem + privkey.pem(微信要求 HTTPS)
+bash deploy/deploy.sh             # 构建 + 启动 + 健康检查 + 容器内冒烟
+```
+
+注意：首次启动 migrations/sql 由 initdb.d 自动执行；数据卷已存在时需手动
+`docker compose exec -T db psql -U billcount -d billcount -f /docker-entrypoint-initdb.d/0001_init.sql`（依次 0002/0003）。
+国内云服务器直连 api.openai.com 通常不通，OPENAI_BASE_URL 需配中转或国内兼容端点（换 embedding 模型务必同步改迁移里的向量维度）。
+
+## 小程序端
+
+`miniprogram/`：聊天页（enableChunked SSE 打字机 + 记账确认卡片）与图表页（echarts-for-weixin 环形图/柱状趋势 + 预算管理）。
+`ec-canvas/` 组件与 `echarts.js` 需存在（GitHub 直连受限时可走 `https://cdn.jsdelivr.net/gh/ecomfe/echarts-for-weixin@master/ec-canvas/<file>`）。

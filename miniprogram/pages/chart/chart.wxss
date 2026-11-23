@@ -1,0 +1,48 @@
+.page { height: 100vh; background: #f4f5f7; padding: 20rpx 24rpx 40rpx; box-sizing: border-box; }
+
+.loading, .empty { text-align: center; color: #98a1b3; font-size: 26rpx; padding: 30rpx 0; }
+.err-tip { color: #d43c33; font-size: 26rpx; padding: 12rpx 0; }
+
+.month-bar { display: flex; align-items: center; justify-content: space-between; padding: 10rpx 6rpx; }
+.month { font-size: 32rpx; font-weight: 600; color: #1f2430; }
+.month-btn { font-size: 26rpx; color: #2f6bff; padding: 8rpx 20rpx; }
+
+.card { background: #fff; border-radius: 20rpx; padding: 24rpx; margin-bottom: 22rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.04); }
+.card-title { font-size: 28rpx; font-weight: 600; color: #1f2430; margin-bottom: 16rpx; }
+
+.nums { display: flex; }
+.num { flex: 1; text-align: center; }
+.num .v { font-size: 34rpx; font-weight: 700; }
+.num .k { font-size: 22rpx; color: #8a94a6; margin-top: 6rpx; }
+.income { color: #10ac84; }
+.expense { color: #2f6bff; }
+.over { color: #d43c33; }
+
+.chart-box { width: 100%; height: 420rpx; }
+.chart-box.tall { height: 480rpx; }
+ec-canvas { width: 100%; height: 100%; display: block; }
+
+.legend { margin-top: 8rpx; }
+.lg { display: flex; align-items: center; font-size: 24rpx; padding: 8rpx 0; color: #4a5468; }
+.dot { width: 16rpx; height: 16rpx; border-radius: 50%; margin-right: 14rpx; flex-shrink: 0; }
+.lg-name { flex: 1; }
+.lg-val { width: 160rpx; text-align: right; }
+.lg-pct { width: 100rpx; text-align: right; color: #8a94a6; }
+
+.budget { padding: 14rpx 0; border-bottom: 1rpx solid #f0f2f6; }
+.budget:last-child { border-bottom: none; }
+.b-head { display: flex; align-items: center; font-size: 26rpx; }
+.b-cat { width: 150rpx; color: #1f2430; font-weight: 500; }
+.b-amt { flex: 1; text-align: right; color: #5b6577; }
+.b-del { margin-left: 24rpx; color: #d43c33; font-size: 24rpx; }
+.bar-track { height: 14rpx; background: #eef0f5; border-radius: 999rpx; margin-top: 12rpx; overflow: hidden; }
+.bar-fill { height: 100%; background: #2f6bff; border-radius: 999rpx; }
+.bar-fill.over { background: #d43c33; }
+.b-foot { font-size: 22rpx; color: #8a94a6; margin-top: 8rpx; text-align: right; }
+
+.form { display: flex; align-items: center; gap: 16rpx; }
+.fpick { flex-shrink: 0; }
+.pick { font-size: 28rpx; padding: 8rpx 22rpx; background: #f2f4f8; border-radius: 10rpx; }
+.famt { flex: 1; background: #f2f4f8; border-radius: 10rpx; padding: 12rpx 20rpx; font-size: 28rpx; }
+.fsave { flex-shrink: 0; }

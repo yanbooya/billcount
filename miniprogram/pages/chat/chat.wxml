@@ -1,0 +1,68 @@
+<scroll-view class="chat" scroll-y scroll-top="{{scrollTop}}">
+  <view wx:for="{{messages}}" wx:key="id" class="row {{item.role}}">
+    <view class="bubble">
+      <!-- 进度状态条 -->
+      <view wx:if="{{item.status}}" class="status">{{item.status}}</view>
+
+      <!-- 打字机正文 -->
+      <text wx:if="{{item.content}}" user-select>{{item.content}}</text>
+
+      <!-- 结构化查询结果 -->
+      <view wx:if="{{item.rows && item.rows.length}}" class="table">
+        <view class="tr th">
+          <text wx:for="{{item.cols}}" wx:for-item="c" wx:key="*this" class="td">{{c}}</text>
+        </view>
+        <view wx:for="{{item.rows}}" wx:for-item="r" wx:key="index" class="tr">
+          <text wx:for="{{item.cols}}" wx:for-item="c" wx:key="*this" class="td">{{r[c]}}</text>
+        </view>
+      </view>
+
+      <!-- 记账确认卡片 -->
+      <view wx:if="{{item.proposal}}" class="card">
+        <view class="card-title">确认这笔账（确认前不会写入）</view>
+        <view class="field">
+          <text class="lab">金额(元)</text>
+          <input class="ipt" type="digit" value="{{item.proposal.amountText}}"
+                 data-id="{{item.id}}" bindinput="onAmountInput"/>
+        </view>
+        <view class="field">
+          <text class="lab">分类</text>
+          <picker range="{{CATEGORIES}}" value="{{item.catIndex}}" data-id="{{item.id}}" bindchange="onCatPick">
+            <view class="pick">{{CATEGORIES[item.catIndex]}}</view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="lab">账户</text>
+          <picker range="{{ACCOUNTS}}" value="{{item.acctIndex}}" data-id="{{item.id}}" bindchange="onAcctPick">
+            <view class="pick">{{ACCOUNTS[item.acctIndex]}}</view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="lab">时间</text><text class="val">{{item.proposal.occurred_at}}</text>
+        </view>
+        <view class="field" wx:if="{{item.proposal.description}}">
+          <text class="lab">备注</text><text class="val">{{item.proposal.description}}</text>
+        </view>
+        <view wx:if="{{item.proposalError}}" class="err">{{item.proposalError}}</view>
+        <view class="card-btns">
+          <button size="mini" data-id="{{item.id}}" bindtap="onCancelCard">取消</button>
+          <button size="mini" type="primary" loading="{{item.saving}}"
+                  data-id="{{item.id}}" bindtap="onConfirmCard">记入账本</button>
+        </view>
+      </view>
+      <view wx:if="{{item.confirmed}}" class="confirmed">✓ 已记入账本 {{item.confirmedText}}</view>
+    </view>
+  </view>
+</scroll-view>
+
+<view class="dock">
+  <view class="quick">
+    <text wx:for="{{quickAsk}}" wx:key="*this" class="chip" data-q="{{item}}" bindtap="onQuick">{{item}}</text>
+  </view>
+  <view class="bar">
+    <input class="bar-ipt" value="{{input}}" placeholder="记一笔账，或者问我任何财务问题"
+           confirm-type="send" bindinput="onInput" bindconfirm="onSend"/>
+    <button class="bar-btn" type="primary" size="mini" loading="{{sending}}"
+            disabled="{{sending}}" bindtap="onSend">发送</button>
+  </view>
+</view>

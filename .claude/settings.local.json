@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import pydantic; print\\('pydantic', pydantic.VERSION\\)\")",
+      "Bash(python -c \"import langchain_core, langgraph; print\\('langchain_ok'\\)\")",
+      "Bash(cd *)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_intent_router.py -q)",
+      "Bash(.venv/Scripts/python.exe -m pip install -q sqlglot langgraph sqlalchemy)",
+      "Bash(.venv/Scripts/python.exe -)",
+      "Bash(touch app/db/__init__.py)",
+      "Bash(mkdir -p app/db)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/ -q)",
+      "Bash(.venv/Scripts/python.exe -c \"import sqlglot.errors as e; print\\([n for n in dir\\(e\\) if n[0].isupper\\(\\)]\\)\")",
+      "Bash(.venv/Scripts/python.exe -c ' *)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_rag.py::test_format_budget_document -q)",
+      "Bash(.venv/Scripts/python.exe -c \"import fastapi, httpx, jwt; print\\('ok'\\)\")",
+      "Bash(.venv/Scripts/python.exe -m pip install -q fastapi httpx PyJWT uvicorn)",
+      "Bash(.venv/Scripts/python.exe -c \"import fastapi, httpx, jwt; print\\('deps ok'\\)\")",
+      "Bash(PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m pytest tests/ -q)",
+      "Bash(PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m pytest tests/test_budget_stats.py -q)"
+    ]
+  }
+}

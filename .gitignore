@@ -1,0 +1,19 @@
+# secrets & env
+.env
+.env.production
+deploy/certs/
+deploy/certbot/
+
+# python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# node / miniprogram
+node_modules/
+miniprogram/project.private.config.json
+
+# IDE
+.idea/
+.vscode/

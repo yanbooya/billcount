@@ -1,0 +1,16 @@
+{
+  "description": "AI 记账小程序",
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "billcount-miniprogram",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "packNpmManually": false
+  },
+  "libVersion": "3.4.0",
+  "condition": {}
+}
