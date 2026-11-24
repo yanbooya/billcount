@@ -76,8 +76,21 @@ class FakeTxnStore:
                 "occurred_at": proposal["occurred_at"], "description": proposal["description"],
                 "account": proposal["account"]}
 
-    async def list(self, user_id, *, limit=50, offset=0):
+    async def list(self, user_id, *, limit=50, offset=0,
+                   category=None, start=None, end=None):
+        self.list_args = {"category": category, "start": start, "end": end}
         return []
+
+    async def update(self, user_id, txn_id, proposal):
+        self.updated = getattr(self, "updated", [])
+        if self.owned.get(txn_id) != user_id:
+            return None
+        self.updated.append((user_id, txn_id, proposal))
+        return {"id": txn_id, "amount": proposal["amount"],
+                "category": proposal["category"],
+                "occurred_at": proposal["occurred_at"],
+                "description": proposal["description"],
+                "account": proposal["account"]}
 
     async def delete(self, user_id, txn_id):
         if self.owned.get(txn_id) == user_id:

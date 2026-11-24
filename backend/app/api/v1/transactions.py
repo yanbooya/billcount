@@ -3,7 +3,8 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from app.core.deps import get_current_user
-from app.schemas.transaction import RecordConfirmIn, TxnListOut, TxnOut
+from app.schemas.transaction import RecordConfirmIn, TxnListOut, TxnOut, TxnUpdateIn
+from app.services import stats_service as ss
 from app.services.txn_rules import TxnRuleError, normalize_record
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
@@ -47,9 +48,46 @@ async def list_transactions(
     user_id: int = Depends(get_current_user),
     limit: int = Query(default=50, le=200),
     offset: int = Query(default=0, ge=0),
+    category: str = Query(default=""),
+    month: str = Query(default="", pattern=r"^\d{4}-\d{2}$"),
 ):
-    items = await request.app.state.txn_store.list(user_id, limit=limit, offset=offset)
+    """流水列表。可按分类精确过滤、按月份(YYYY-MM, 北京时间口径)圈定区间。"""
+    start = end = None
+    if month:
+        try:
+            start, end = ss.parse_month(month)
+        except ValueError as e:
+            raise HTTPException(status_code=422, detail=str(e))
+    items = await request.app.state.txn_store.list(
+        user_id, limit=limit, offset=offset,
+        category=category.strip() or None, start=start, end=end,
+    )
     return TxnListOut(items=[TxnOut(**i) for i in items], limit=limit, offset=offset)
+
+
+@router.put("/{txn_id}", response_model=TxnOut)
+async def update_transaction(
+    txn_id: int,
+    body: TxnUpdateIn,
+    request: Request,
+    user_id: int = Depends(get_current_user),
+):
+    """修改一笔流水: 全字段回传 + 与 confirm 相同的规则层全量重校验。
+
+    occurred_at 必填 —— 防止把历史账悄悄改成"现在"; user_id 只认 JWT。
+    """
+    if not str(body.occurred_at or "").strip():
+        raise HTTPException(status_code=422,
+                            detail={"errors": ["修改必须携带发生时间"]})
+    try:
+        proposal = normalize_record(body.model_dump())
+    except TxnRuleError as e:
+        raise HTTPException(status_code=422, detail={"errors": e.errors})
+
+    row = await request.app.state.txn_store.update(user_id, txn_id, proposal)
+    if row is None:
+        raise HTTPException(status_code=404, detail="记录不存在或无权访问")
+    return TxnOut(**row)
 
 
 @router.delete("/{txn_id}", status_code=204)

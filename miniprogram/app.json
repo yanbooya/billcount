@@ -3,6 +3,7 @@
     "pages/record/record",
     "pages/stats/stats",
     "pages/review/review",
+    "pages/txns/txns",
     "pages/chat/chat"
   ],
   "tabBar": {

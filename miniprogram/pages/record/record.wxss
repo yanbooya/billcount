@@ -5,9 +5,9 @@
 .err-tip { color: #d43c33; font-size: 26rpx; padding: 12rpx 0; }
 
 /* 金额 */
-.amt-card { display: flex; align-items: baseline; gap: 12rpx; padding: 30rpx 24rpx; }
-.amt-yuan { font-size: 44rpx; font-weight: 700; color: #1f2430; }
-.amt-input { flex: 1; font-size: 64rpx; font-weight: 700; color: #1f2430; }
+.amt-card { display: flex; align-items: center; gap: 18rpx; padding: 30rpx 24rpx; }
+.amt-yuan { font-size: 44rpx; font-weight: 700; color: #1f2430;line-height: 1; }
+.amt-input { flex: 1; font-size: 64rpx; font-weight: 700; color: #1f2430;height:96rpx; line-height: 96rpx; }
 .amt-ph { color: #c3c9d6; }
 
 /* 分类九宫格 */

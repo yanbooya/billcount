@@ -37,7 +37,9 @@ START → intent_router ─┬─ structured_query → sql_agent 子图(rewrite�
 | POST | `/auth/login` | wx code（无 AppID 时用 `dev:<标识>`）→ JWT |
 | POST | `/chat/stream` | SSE：meta/progress/data/proposal/token/done/error |
 | POST | `/transactions/confirm` | 确认卡片落库（规则层唯一裁判） |
-| GET/DELETE | `/transactions[/{id}]` | 流水列表 / 删除（强制 user_id） |
+| GET | `/transactions?category=&month=YYYY-MM` | 流水列表（可按分类精确、按月份北京口径区间过滤；强制 user_id） |
+| PUT | `/transactions/{id}` | 修改一笔流水（全字段回传 + 规则层全量重校验，occurred_at 必填以防历史账被挪到当天；越权 404；改后刷新 RAG 向量） |
+| DELETE | `/transactions/{id}` | 删除（强制 user_id） |
 | GET/PUT/DELETE | `/budgets[/{id}]` | 预算 CRUD（(category,period) 幂等 upsert，联动 RAG 向量刷新） |
 | GET | `/stats/summary?month=YYYY-MM` | 月度收支/分类占比/预算达成（纯 SQL+纯函数，不经 LLM） |
 | GET | `/stats/trend?months=6&end_month=` | 近 N 月收支趋势（补零对齐） |
@@ -66,5 +68,6 @@ nginx 服务挂了 `profiles: ["proxy"]`，默认 `up -d` 不启动（联调期 
 ## 小程序端
 
 三栏 tabBar：`record` 记账（分类九宫格+金额，直连 /transactions/confirm）、`stats` 统计（echarts 环形图+分类总和+可折叠预算）、`review` AI 月度点评（/stats/review 结构化卡片）；聊天页 `chat`（SSE 打字机+确认卡片）从点评页「问 AI」进入。
+统计页点任一分类行进入 `txns` 分类明细页（`?category=&month=`，本月该类的逐笔流水，支持删除与弹层编辑 PUT，返回后统计页自动刷新）。
 字典与后端白名单同步于 `utils/dict.js` ↔ `app/services/txn_rules.py`。
 `ec-canvas/` 组件与 `echarts.js` 需存在（GitHub 直连受限时可走 `https://cdn.jsdelivr.net/gh/ecomfe/echarts-for-weixin@master/ec-canvas/<file>`）。

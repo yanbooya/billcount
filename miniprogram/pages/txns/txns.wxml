@@ -1,0 +1,82 @@
+<view class="page">
+  <view wx:if="{{error}}" class="err-tip">{{error}}</view>
+
+  <!-- 汇总条 -->
+  <view class="sum-bar">
+    <view class="sb-left">
+      <text class="sb-icon">{{income ? '💰' : '🧾'}}</text>
+      <view>
+        <view class="sb-cat">{{category}} · {{month}}</view>
+        <view class="sb-cnt">{{items.length}} 笔</view>
+      </view>
+    </view>
+    <view class="sb-total {{income ? 'in' : ''}}">{{income ? '+' : '-'}}¥{{total}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+  <view wx:elif="{{!items.length}}" class="empty">该分类本月没有记录</view>
+
+  <view wx:else class="list card">
+    <view class="row" wx:for="{{items}}" wx:key="id">
+      <view class="r-icon">{{item.icon}}</view>
+      <view class="r-mid">
+        <view class="r-desc">{{item.description || category}}</view>
+        <view class="r-meta">{{item.time}} · {{item.account}}</view>
+      </view>
+      <view class="r-amt {{income ? 'in' : ''}}">{{item.signed}}</view>
+      <view class="r-ops">
+        <text class="op edit" data-id="{{item.id}}" bindtap="onEdit">改</text>
+        <text class="op del" data-id="{{item.id}}" bindtap="onDelete">删</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip">点击「改」可调整金额/分类/时间，删除后统计与点评同步更新</view>
+</view>
+
+<!-- 编辑弹层 -->
+<view wx:if="{{editing}}" class="mask" bindtap="closeEdit">
+  <view class="sheet" catchtap="noop">
+    <view class="sh-title">编辑记录</view>
+
+    <view class="fld">
+      <text class="lb">金额</text>
+      <input class="in amt" type="digit" value="{{editing.amount}}" bindinput="onAmt"/>
+      <text class="unit">元</text>
+    </view>
+
+    <view class="fld">
+      <text class="lb">分类</text>
+      <picker class="in pick" range="{{cats}}" value="{{editing.catIndex}}" bindchange="onCat">
+        <view>{{cats[editing.catIndex]}}</view>
+      </picker>
+    </view>
+
+    <view class="fld">
+      <text class="lb">账户</text>
+      <picker class="in pick" range="{{accounts}}" value="{{editing.acctIndex}}" bindchange="onAcct">
+        <view>{{accounts[editing.acctIndex]}}</view>
+      </picker>
+    </view>
+
+    <view class="fld">
+      <text class="lb">日期</text>
+      <picker class="in pick" mode="date" value="{{editing.date}}" bindchange="onDate">
+        <view>{{editing.date}}</view>
+      </picker>
+      <picker class="in pick" mode="time" value="{{editing.time}}" bindchange="onTime">
+        <view>{{editing.time}}</view>
+      </picker>
+    </view>
+
+    <view class="fld">
+      <text class="lb">备注</text>
+      <input class="in" value="{{editing.desc}}" placeholder="选填" bindinput="onDesc"/>
+    </view>
+
+    <view class="sh-btns">
+      <button class="btn ghost" size="mini" bindtap="closeEdit">取消</button>
+      <button class="btn primary" size="mini" loading="{{savingEdit}}" bindtap="saveEdit">保存</button>
+    </view>
+  </view>
+</view>

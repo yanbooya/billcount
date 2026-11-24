@@ -39,14 +39,27 @@ Page({
 
   onUnload() { P = null; },
 
+  // 从记账页/明细页返回时刷新(首屏由 onLoad 负责, 这里只处理二次进入)
+  onShow() { if (this._loadedOnce) this._start(); },
+
   async _start() {
     try {
       await auth.ensureLogin();
       await this._loadSummary();
       await this._loadBudgets();
+      this._loadedOnce = true;
     } catch (e) {
       this.setData({ error: e.message || '加载失败', loading: false });
     }
+  },
+
+  // 点击分类行 → 查看该分类本月流水(可删可改)
+  openCat(e) {
+    const cat = e.currentTarget.dataset.cat;
+    if (!cat) return;
+    wx.navigateTo({
+      url: `/pages/txns/txns?category=${encodeURIComponent(cat)}&month=${this.data.month}`,
+    });
   },
 
   // ---------------- 数据 ----------------

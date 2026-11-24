@@ -30,11 +30,13 @@
       <ec-canvas id="pie" canvas-id="pie-canvas" ec="{{ecPie}}"></ec-canvas>
     </view>
     <view class="legend" wx:if="{{summary.by_category.length}}">
-      <view class="lg" wx:for="{{summary.by_category}}" wx:key="category">
+      <view class="lg" wx:for="{{summary.by_category}}" wx:key="category"
+            hover-class="lg-hover" data-cat="{{item.category}}" bindtap="openCat">
         <view class="dot" style="background: {{item.is_income ? '#10ac84' : '#2f6bff'}}"></view>
         <text class="lg-name">{{item.category}}{{item.is_income ? ' · 收入' : ''}}</text>
         <text class="lg-val">¥{{item.total}}</text>
         <text class="lg-pct">{{item.pct}}%</text>
+        <text class="lg-arrow">›</text>
       </view>
     </view>
     <view wx:else class="empty">本月还没有记录</view>

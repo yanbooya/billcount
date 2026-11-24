@@ -173,18 +173,62 @@ class TxnStore:
             logging.getLogger(__name__).warning("embedding 索引写入失败(不影响落账)", exc_info=True)
         return row
 
-    async def list(self, user_id: int, *, limit: int = 50, offset: int = 0) -> list[dict]:
+    async def list(self, user_id: int, *, limit: int = 50, offset: int = 0,
+                   category: str | None = None,
+                   start: dt.date | None = None, end: dt.date | None = None) -> list[dict]:
         from sqlalchemy import text as sqltext
 
+        cond, params = "", {"uid": user_id, "n": min(limit, 200), "o": max(offset, 0)}
+        if category:
+            cond += " AND category = :cat"
+            params["cat"] = category
+        if start is not None and end is not None:
+            # 月口径与 stats 一致: [月初, 下月初) 北京时间半开区间
+            cond += " AND occurred_at >= :st AND occurred_at < :en"
+            params["st"], params["en"] = _cn_aware(start), _cn_aware(end)
         async with _sm()() as s:
             r = await s.execute(
                 sqltext("SELECT id, amount::text, category, occurred_at::text, "
                         "description, account FROM transactions "
-                        "WHERE user_id = :uid ORDER BY occurred_at DESC, id DESC "
-                        "LIMIT :n OFFSET :o"),
-                {"uid": user_id, "n": min(limit, 200), "o": max(offset, 0)},
+                        f"WHERE user_id = :uid{cond} "
+                        "ORDER BY occurred_at DESC, id DESC LIMIT :n OFFSET :o"),
+                params,
             )
             return [self._row(dict(m)) for m in r.mappings()]
+
+    async def update(self, user_id: int, txn_id: int, proposal: dict[str, Any]) -> dict | None:
+        """修改唯一入口: 规则层已全量重校验。WHERE 带 user_id —— 越权改返回 None。"""
+        from sqlalchemy import text as sqltext
+
+        async with _sm()() as s, s.begin():
+            r = await s.execute(
+                sqltext("UPDATE transactions SET amount = :amount, category = :cat, "
+                        "occurred_at = CAST(:occ AS timestamptz), description = :desc, "
+                        "account = :acct "
+                        "WHERE id = :id AND user_id = :uid "
+                        "RETURNING id, amount::text, category, occurred_at::text, "
+                        "description, account"),
+                {"uid": user_id, "id": txn_id, "amount": proposal["amount"],
+                 "cat": proposal["category"],
+                 "occ": _cn_aware(proposal["occurred_at"]),
+                 "desc": proposal["description"], "acct": proposal["account"]},
+            )
+            row = r.mappings().first()
+            if row is None:
+                return None
+            row = dict(row)
+        row["amount"] = float(row["amount"])
+        try:  # 摘要向量同步刷新(RAG 语料跟账走); 失败不影响修改本身
+            await rag_store.index_transaction(
+                user_id=user_id, txn_id=int(row["id"]),
+                occurred_at=row["occurred_at"], category=row["category"],
+                amount=row["amount"], description=row["description"],
+            )
+        except Exception:  # noqa: BLE001
+            import logging
+
+            logging.getLogger(__name__).warning("embedding 刷新失败(不影响修改)", exc_info=True)
+        return row
 
     async def delete(self, user_id: int, txn_id: int) -> bool:
         """删除强制 WHERE user_id —— 越权删除返回 False。"""

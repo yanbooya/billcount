@@ -25,11 +25,14 @@
 ec-canvas { width: 100%; height: 100%; display: block; }
 
 .legend { margin-top: 8rpx; }
-.lg { display: flex; align-items: center; font-size: 24rpx; padding: 8rpx 0; color: #4a5468; }
+.lg { display: flex; align-items: center; font-size: 24rpx; padding: 14rpx 4rpx; color: #4a5468;
+  border-radius: 10rpx; }
+.lg-hover { background: #eef3ff; }
 .dot { width: 16rpx; height: 16rpx; border-radius: 50%; margin-right: 14rpx; flex-shrink: 0; }
 .lg-name { flex: 1; }
-.lg-val { width: 160rpx; text-align: right; }
-.lg-pct { width: 100rpx; text-align: right; color: #8a94a6; }
+.lg-val { width: 140rpx; text-align: right; }
+.lg-pct { width: 90rpx; text-align: right; color: #8a94a6; }
+.lg-arrow { width: 28rpx; text-align: center; color: #c3cad6; font-size: 30rpx; }
 
 .b-toggle { display: flex; align-items: center; justify-content: space-between; padding: 4rpx 0; }
 .toggle-txt { font-size: 24rpx; color: #2f6bff; }

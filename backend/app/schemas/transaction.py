@@ -17,6 +17,17 @@ class RecordConfirmIn(BaseModel):
     session_id: int | None = None            # 传入则向该会话回写"已记录"消息
 
 
+class TxnUpdateIn(BaseModel):
+    """修改流水: 与 confirm 同构的全字段回传(编辑表单预载原值),
+    规则层同样重新全量校验 —— 修改不存在"只补默认"的宽松通道。"""
+    model_config = ConfigDict(extra="ignore")
+    amount: Any
+    category: str = ""
+    occurred_at: str = ""          # 修改场景必填(端点拦截空值, 防止悄悄改到当天)
+    description: str = ""
+    account: str | None = None
+
+
 class TxnOut(BaseModel):
     id: int
     amount: float
