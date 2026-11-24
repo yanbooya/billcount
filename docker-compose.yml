@@ -42,6 +42,9 @@ services:
 
   nginx:
     image: nginx:1.27-alpine
+    # 挂 profile: 默认 up -d 不启动它(联调期 80 常被宿主机服务占用, 且证书未就绪);
+    # 域名+证书就绪后: docker compose --profile proxy up -d
+    profiles: ["proxy"]
     ports:
       - "80:80"
       - "443:443"

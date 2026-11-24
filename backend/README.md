@@ -52,8 +52,12 @@ user_id 一律取自 JWT `sub`；请求体伪造的身份字段全部忽略。
 # 项目根目录(含 docker-compose.yml):
 cp .env.production.example .env   # 填 POSTGRES_PASSWORD / JWT_SECRET / OPENAI_* / WX_*
 mkdir -p deploy/certs             # 放置 fullchain.pem + privkey.pem(微信要求 HTTPS)
-bash deploy/deploy.sh             # 构建 + 启动 + 健康检查 + 容器内冒烟
+bash deploy/deploy.sh             # 构建 + 启动 db/api + 健康检查 + 容器内冒烟
 ```
+
+nginx 服务挂了 `profiles: ["proxy"]`，默认 `up -d` 不启动（联调期 80/443 可能被宿主机服务占用，
+小程序调试直接走 `http://IP:8000` + 开发者工具勾选"不校验合法域名"）。域名备案+证书就绪后：
+`docker compose --profile proxy up -d`。
 
 注意：首次启动 migrations/sql 由 initdb.d 自动执行；数据卷已存在时需手动
 `docker compose exec -T db psql -U billcount -d billcount -f /docker-entrypoint-initdb.d/0001_init.sql`（依次 0002/0003）。

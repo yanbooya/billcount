@@ -42,6 +42,8 @@ PY
 )
 echo "$OUT"
 
-echo "完成。域名验证(在服务器本机执行):"
-echo "  curl -s https://你的域名/api/v1/... # 需已配 DNS+证书"
+echo "完成。nginx 挂了 profile=proxy 默认不启(联调走 api 的 8000 直连)。"
+echo "域名+证书(deploy/certs/fullchain.pem+privkey.pem)就绪后启动反向代理:"
+echo "  docker compose --profile proxy up -d   # 需确保宿主机 80/443 空闲"
+echo "验证: curl -s https://你的域名/api/v1/... # 需已配 DNS+证书"
 echo "查看日志: docker compose logs -f api"
