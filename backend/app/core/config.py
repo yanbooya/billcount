@@ -16,7 +16,8 @@ class Settings(BaseSettings):
     # 模型分层: 意图路由用轻量模型, SQL 生成 / RAG 回答用强模型
     router_model: str = "gpt-4o-mini"
     strong_model: str = "gpt-4o"
-    embedding_model: str = "text-embedding-3-small"
+    # 默认对齐智谱(国内直连); 换回 OpenAI 用 text-embedding-3-small 并同步维度
+    embedding_model: str = "embed-3"
 
     # ---- 意图路由节点参数 ----
     router_temperature: float = 0.0
@@ -26,7 +27,7 @@ class Settings(BaseSettings):
     router_max_parse_retries: int = 1  # 解析失败重试次数(规格: 重试一次)
 
     # ---- RAG ----
-    embedding_dimensions: int = 1536  # text-embedding-3-small; bge-m3 用 1024
+    embedding_dimensions: int = 1024  # embed-3/bge-m3 用 1024; text-embedding-3-small 用 1536
     rag_top_k: int = 6                # 最终注入 Prompt 的文档数
     rag_top_k_each: int = 4           # 每个来源(流水摘要/知识库)的初检数
     rag_max_distance: float = 0.45    # 余弦距离阈值, 超过视为不相关

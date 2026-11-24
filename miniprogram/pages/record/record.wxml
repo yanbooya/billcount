@@ -1,0 +1,51 @@
+<scroll-view class="page" scroll-y>
+  <view wx:if="{{error}}" class="err-tip">{{error}}</view>
+
+  <!-- 金额 -->
+  <view class="card amt-card">
+    <text class="amt-yuan">¥</text>
+    <input class="amt-input" type="digit" placeholder="0.00"
+           placeholder-class="amt-ph" value="{{amount}}" bindinput="onAmount"/>
+  </view>
+
+  <!-- 分类九宫格 -->
+  <view class="card">
+    <view class="grid">
+      <view wx:for="{{cats}}" wx:key="name"
+            class="cell {{category === item.name ? 'on' : ''}} {{item.income ? 'inc' : ''}}"
+            data-name="{{item.name}}" bindtap="pickCat">
+        <view class="cell-icon">{{item.icon}}</view>
+        <view class="cell-name">{{item.name}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 账户 + 备注 -->
+  <view class="card">
+    <view class="row-label">账户</view>
+    <view class="chips">
+      <view wx:for="{{accounts}}" wx:key="*this"
+            class="chip {{account === item ? 'on' : ''}}"
+            data-name="{{item}}" bindtap="pickAcct">{{item}}</view>
+    </view>
+    <view class="row-label">备注</view>
+    <input class="desc" placeholder="买了什么、和谁…(可不填)" value="{{desc}}" bindinput="onDesc"/>
+  </view>
+
+  <button class="save" type="primary" bindtap="save" loading="{{saving}}">
+    记下这笔{{ isIncome ? '(收入)' : '' }}
+  </button>
+
+  <!-- 最近流水 -->
+  <view class="card" wx:if="{{recent.length}}">
+    <view class="card-title">最近流水</view>
+    <view class="txn" wx:for="{{recent}}" wx:key="id">
+      <view class="t-icon">{{item.icon}}</view>
+      <view class="t-mid">
+        <view class="t-title">{{item.description || item.category}}</view>
+        <view class="t-sub">{{item.category}} · {{item.account}} · {{item.time}}</view>
+      </view>
+      <view class="t-amt {{item.income ? 'income' : 'expense'}}">{{item.signed}}</view>
+    </view>
+  </view>
+</scroll-view>

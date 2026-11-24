@@ -1,0 +1,49 @@
+<scroll-view class="page" scroll-y>
+  <view wx:if="{{error}}" class="err-tip">{{error}}</view>
+
+  <!-- 月份切换 -->
+  <view class="month-bar">
+    <view class="month-btn" data-step="-1" bindtap="shiftMonth">‹ 上月</view>
+    <view class="month">{{month}}</view>
+    <view class="month-btn" data-step="1" bindtap="shiftMonth">下月 ›</view>
+  </view>
+
+  <button class="gen" type="primary" bindtap="generate" loading="{{busy}}" disabled="{{busy}}">
+    {{busy ? 'AI 正在分析…' : '生成月度点评'}}
+  </button>
+
+  <view class="card" wx:if="{{res}}">
+    <!-- 成功: 结构化点评卡 -->
+    <block wx:if="{{res.status == 'ok'}}">
+      <view class="score-row">
+        <view class="score {{scoreCls}}">{{res.score}}</view>
+        <view class="score-side">
+          <view class="score-tag">消费健康度</view>
+          <view class="verdict">{{res.verdict}}</view>
+        </view>
+      </view>
+      <view class="item" wx:for="{{res.items}}" wx:key="title">
+        <view class="it-title">{{item.title}}</view>
+        <view class="it-text">{{item.text}}</view>
+      </view>
+      <view class="facts-line">
+        本月支出 ¥{{res.facts.expense}} · 收入 ¥{{res.facts.income}} · 结余 ¥{{res.facts.net}}
+      </view>
+    </block>
+
+    <!-- 无账: 引导 -->
+    <view wx:elif="{{res.status == 'no_data'}}" class="empty-tip">
+      {{month}} 还没有账单。先去「记账」页记几笔，再回来生成点评。
+    </view>
+
+    <!-- 审计降级: 只给确定性数字 -->
+    <view wx:else class="empty-tip">
+      AI 评述未通过数字校验，本次仅提供统计结果：
+      支出 ¥{{res.facts.expense}} · 收入 ¥{{res.facts.income}} · 结余 ¥{{res.facts.net}}。可稍后重试。
+    </view>
+  </view>
+
+  <view wx:elif="{{!busy}}" class="hint">基于 {{month}} 的账单由 AI 生成；所有数字来自你的真实流水。</view>
+
+  <view class="to-chat" bindtap="goChat">更多问题，直接问 AI →</view>
+</scroll-view>

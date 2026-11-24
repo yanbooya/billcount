@@ -17,7 +17,9 @@
       "Bash(.venv/Scripts/python.exe -m pip install -q fastapi httpx PyJWT uvicorn)",
       "Bash(.venv/Scripts/python.exe -c \"import fastapi, httpx, jwt; print\\('deps ok'\\)\")",
       "Bash(PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m pytest tests/ -q)",
-      "Bash(PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m pytest tests/test_budget_stats.py -q)"
+      "Bash(PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m pytest tests/test_budget_stats.py -q)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests -q)",
+      "Bash(.venv/Scripts/python.exe *)"
     ]
   }
 }

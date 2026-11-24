@@ -29,8 +29,10 @@ class OpenAIEmbedder:
 
     async def __call__(self, texts: Sequence[str]) -> list[list[float]]:
         kwargs = {}
-        # dimensions 是 OpenAI v3 系列特有参数, 自建端点(bge-m3 等)不传, 防 400
-        if "text-embedding-3" in self.model:
+        # dimensions: OpenAI text-embedding-3 与智谱 embed-3(256/512/1024/2048)
+        # 均支持; 自建端点(bge-m3 等)不识别该参数, 不传, 防 400。
+        # 不显式传的坑: embed-3 默认 2048 维, 与建库维度对不上必然写库失败。
+        if "text-embedding-3" in self.model or self.model.startswith("embed-"):
             kwargs["dimensions"] = self.dimensions
         resp = await self._client.embeddings.create(
             model=self.model, input=list(texts), **kwargs

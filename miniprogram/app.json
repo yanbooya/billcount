@@ -1,15 +1,18 @@
 {
   "pages": [
-    "pages/chat/chat",
-    "pages/chart/chart"
+    "pages/record/record",
+    "pages/stats/stats",
+    "pages/review/review",
+    "pages/chat/chat"
   ],
   "tabBar": {
     "color": "#8a94a6",
     "selectedColor": "#2f6bff",
     "backgroundColor": "#ffffff",
     "list": [
-      { "pagePath": "pages/chat/chat", "text": "记账问答" },
-      { "pagePath": "pages/chart/chart", "text": "图表预算" }
+      { "pagePath": "pages/record/record", "text": "记账" },
+      { "pagePath": "pages/stats/stats", "text": "统计" },
+      { "pagePath": "pages/review/review", "text": "AI点评" }
     ]
   },
   "window": {

@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."
 [ -f .env ] || { echo "!! 缺少根目录 .env (cp .env.production.example .env 后填写)"; exit 1; }
 
 echo "==> 构建镜像并启动"
-docker compose build --pull
+# 不加 --pull: 基础镜像已用镜像站手工拉取并 tag 为原名, --pull 会再去 Docker Hub 核对导致卡死
+docker compose build
 docker compose up -d
 
 echo "==> 等待 API 健康"

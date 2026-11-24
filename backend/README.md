@@ -41,6 +41,7 @@ START → intent_router ─┬─ structured_query → sql_agent 子图(rewrite�
 | GET/PUT/DELETE | `/budgets[/{id}]` | 预算 CRUD（(category,period) 幂等 upsert，联动 RAG 向量刷新） |
 | GET | `/stats/summary?month=YYYY-MM` | 月度收支/分类占比/预算达成（纯 SQL+纯函数，不经 LLM） |
 | GET | `/stats/trend?months=6&end_month=` | 近 N 月收支趋势（补零对齐） |
+| POST | `/stats/review` | AI 月度点评：确定性统计事实 → 强模型 JSON 评述 → 数值溯源审计（编造数字被回喂/降级），RAG 上下文尽力注入 |
 | GET/POST | `/sessions`，GET `/sessions/{id}/messages` | 会话（越权静默新建/404） |
 
 user_id 一律取自 JWT `sub`；请求体伪造的身份字段全部忽略。
@@ -60,5 +61,6 @@ bash deploy/deploy.sh             # 构建 + 启动 + 健康检查 + 容器内�
 
 ## 小程序端
 
-`miniprogram/`：聊天页（enableChunked SSE 打字机 + 记账确认卡片）与图表页（echarts-for-weixin 环形图/柱状趋势 + 预算管理）。
+三栏 tabBar：`record` 记账（分类九宫格+金额，直连 /transactions/confirm）、`stats` 统计（echarts 环形图+分类总和+可折叠预算）、`review` AI 月度点评（/stats/review 结构化卡片）；聊天页 `chat`（SSE 打字机+确认卡片）从点评页「问 AI」进入。
+字典与后端白名单同步于 `utils/dict.js` ↔ `app/services/txn_rules.py`。
 `ec-canvas/` 组件与 `echarts.js` 需存在（GitHub 直连受限时可走 `https://cdn.jsdelivr.net/gh/ecomfe/echarts-for-weixin@master/ec-canvas/<file>`）。

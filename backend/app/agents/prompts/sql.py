@@ -16,7 +16,7 @@ SCHEMA_SECTIONS: dict[str, str] = {
                              其中 工资、理财 属于收入, 其余为支出
   occurred_at  TIMESTAMPTZ   账目发生时间(时间范围一律用它, 不用 created_at)
   description  TEXT          备注文本
-  embedding    vector(1536)  向量列 —— 禁止在分析 SQL 中引用""",
+  embedding    vector(1024)  向量列 —— 禁止在分析 SQL 中引用""",
     "budgets": """\
 # budgets —— 预算表
   id         BIGINT        主键

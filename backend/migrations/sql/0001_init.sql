@@ -1,7 +1,7 @@
 -- 0001: 基础五表最小集 (users / chat_sessions / messages / transactions / budgets)
 -- 与设计确认点对齐: messages.meta 承载审计快照(sql/引用/卡片), transactions.embedding
 -- 承载流水摘要向量(列在此定义, 数据由 services/rag_store 维护; 其余向量见 0002)。
--- 维度: text-embedding-3-small = 1536。
+-- 维度: 智谱 embed-3 = 1024(本仓库默认)。换 text-embedding-3-small 需改回 1536。
 
 CREATE EXTENSION IF NOT EXISTS vector;
 
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS transactions (
                    ('餐饮','交通','购物','住房','娱乐','医疗','教育','工资','理财','其他')),
     occurred_at  TIMESTAMPTZ NOT NULL,                        -- 分析口径时间(非 created_at)
     description  TEXT   NOT NULL DEFAULT '',
-    embedding    vector(1536),                                -- RAG 摘要向量, 允许异步补写
+    embedding    vector(1024),                                -- RAG 摘要向量, 允许异步补写
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_txn_user_time ON transactions (user_id, occurred_at DESC);

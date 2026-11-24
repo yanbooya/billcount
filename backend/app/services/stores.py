@@ -4,9 +4,27 @@
 """
 from __future__ import annotations
 
+import datetime as dt
 from typing import Any
 
 from app.services import rag_store
+
+# 业务时区: 微信用户全部在中国大陆, 无夏令时, 固定 +08 偏移即可
+CN_TZ = dt.timezone(dt.timedelta(hours=8))
+
+
+def _cn_aware(v: str | dt.date | dt.datetime) -> dt.datetime:
+    """str/date/naive datetime → 带时区的 datetime。
+
+    asyncpg 类型极严: timestamptz 参数只收 tz-aware datetime,
+    传 str/date/naive datetime 会直接抛 InvalidInputError(离线 fake
+    store 测不出来)。规则层产出的 ISO 串按北京时间理解。
+    """
+    if isinstance(v, str):
+        v = dt.datetime.fromisoformat(v)
+    if isinstance(v, dt.date) and not isinstance(v, dt.datetime):
+        v = dt.datetime(v.year, v.month, v.day)
+    return v.replace(tzinfo=CN_TZ) if v.tzinfo is None else v
 
 
 def _sm():
@@ -136,7 +154,8 @@ class TxnStore:
                         "RETURNING id, amount::text, category, occurred_at::text, "
                         "description, account, created_at::text"),
                 {"uid": user_id, "amount": proposal["amount"],
-                 "cat": proposal["category"], "occ": proposal["occurred_at"],
+                 "cat": proposal["category"],
+                 "occ": _cn_aware(proposal["occurred_at"]),
                  "desc": proposal["description"], "acct": proposal["account"]},
             )
             row = dict(r.mappings().one())
@@ -259,7 +278,7 @@ class StatsStore:
                         "COUNT(*) AS cnt FROM transactions "
                         "WHERE user_id = :uid AND occurred_at >= :st AND occurred_at < :en "
                         "GROUP BY category"),
-                {"uid": user_id, "st": start, "en": end},
+                {"uid": user_id, "st": _cn_aware(start), "en": _cn_aware(end)},
             )
             by_cat = [
                 {"category": m["category"], "total": float(m["total"]), "count": int(m["cnt"])}
@@ -285,10 +304,13 @@ class StatsStore:
                 else "category NOT IN ('工资','理财')")
         async with _sm()() as s:
             r = await s.execute(
-                sqltext(f"SELECT to_char(date_trunc('month', occurred_at), 'YYYY-MM') "
+                # AT TIME ZONE: 按月分桶必须按北京时间切, 不依赖会话 TimeZone
+                # (月初/月末凌晨的账在 UTC 会话下会被归错月份)
+                sqltext(f"SELECT to_char(date_trunc('month', "
+                        f"occurred_at AT TIME ZONE 'Asia/Shanghai'), 'YYYY-MM') "
                         f"AS month, ROUND(SUM(amount)::numeric, 2) AS total "
                         f"FROM transactions WHERE user_id = :uid AND {cond} "
                         f"AND occurred_at >= :st GROUP BY 1 ORDER BY 1"),
-                {"uid": user_id, "st": start},
+                {"uid": user_id, "st": _cn_aware(start)},
             )
             return [{"month": m["month"], "total": float(m["total"])} for m in r.mappings()]

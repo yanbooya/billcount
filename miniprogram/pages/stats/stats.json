@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "图表与预算",
+  "navigationBarTitleText": "统计",
   "usingComponents": {
     "ec-canvas": "/ec-canvas/ec-canvas"
   }

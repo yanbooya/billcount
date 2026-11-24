@@ -1,7 +1,7 @@
 {
   "description": "AI 记账小程序",
   "compileType": "miniprogram",
-  "appid": "touristappid",
+  "appid": "wx8b58485f7968fca0",
   "projectname": "billcount-miniprogram",
   "setting": {
     "urlCheck": false,
@@ -9,8 +9,29 @@
     "enhance": true,
     "postcss": true,
     "minified": true,
-    "packNpmManually": false
+    "packNpmManually": false,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
   },
   "libVersion": "3.4.0",
-  "condition": {}
+  "condition": {},
+  "simulatorPluginLibVersion": {},
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "editorSetting": {}
 }

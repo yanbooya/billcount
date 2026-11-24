@@ -13,6 +13,9 @@ __pycache__/
 # node / miniprogram
 node_modules/
 miniprogram/project.private.config.json
+# devtools 在仓库根目录生成的散件(与 miniprogram/ 下已跟踪的同名文件互不影响)
+/project.config.json
+/project.private.config.json
 
 # IDE
 .idea/

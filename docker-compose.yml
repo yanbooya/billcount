@@ -6,6 +6,7 @@ services:
       POSTGRES_USER: billcount
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?在根目录 .env 中设置 POSTGRES_PASSWORD}
       POSTGRES_DB: billcount
+      TZ: Asia/Shanghai          # 会话时区=北京时间(影响 timestamptz 显示/分桶)
     volumes:
       - pgdata:/var/lib/postgresql/data
       # 仅首次启动(空数据卷)时按文件名顺序执行; 已有数据卷时需手动 psql -f
@@ -27,13 +28,16 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgresql+asyncpg://billcount:${POSTGRES_PASSWORD}@db:5432/billcount
+      TZ: Asia/Shanghai          # 容器内 datetime.now() = 北京时间(规则层缺省时间依赖它)
     depends_on:
       db:
         condition: service_healthy
     expose:
       - "8000"
     ports:
-      - "127.0.0.1:8000:8000"   # 仅本机; 公网流量一律走 nginx
+      # 联调期公网直连(配合安全组限源 IP); 备案+nginx+证书就绪后改回:
+      # - "127.0.0.1:8000:8000"
+      - "8000:8000"
     restart: unless-stopped
 
   nginx:

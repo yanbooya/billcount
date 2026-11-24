@@ -1,0 +1,44 @@
+.page { min-height: 100vh; background: #f4f5f7; padding: 20rpx 24rpx 60rpx; box-sizing: border-box; }
+.card { background: #fff; border-radius: 20rpx; padding: 24rpx; margin-bottom: 22rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.04); }
+.card-title { font-size: 28rpx; font-weight: 600; color: #1f2430; margin-bottom: 16rpx; }
+.err-tip { color: #d43c33; font-size: 26rpx; padding: 12rpx 0; }
+
+/* 金额 */
+.amt-card { display: flex; align-items: baseline; gap: 12rpx; padding: 30rpx 24rpx; }
+.amt-yuan { font-size: 44rpx; font-weight: 700; color: #1f2430; }
+.amt-input { flex: 1; font-size: 64rpx; font-weight: 700; color: #1f2430; }
+.amt-ph { color: #c3c9d6; }
+
+/* 分类九宫格 */
+.grid { display: flex; flex-wrap: wrap; }
+.cell { width: 20%; box-sizing: border-box; text-align: center; padding: 18rpx 0 14rpx;
+  border-radius: 16rpx; margin-bottom: 8rpx; }
+.cell-icon { font-size: 44rpx; line-height: 1.2; }
+.cell-name { font-size: 22rpx; color: #5b6577; margin-top: 6rpx; }
+.cell.on { background: #eef3ff; }
+.cell.on .cell-name { color: #2f6bff; font-weight: 600; }
+.cell.inc.on { background: #e8f7f1; }
+.cell.inc.on .cell-name { color: #10ac84; }
+
+/* 账户 / 备注 */
+.row-label { font-size: 24rpx; color: #8a94a6; margin: 10rpx 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 16rpx; margin-bottom: 8rpx; }
+.chip { font-size: 26rpx; color: #4a5468; background: #f2f4f8; border-radius: 999rpx;
+  padding: 10rpx 30rpx; }
+.chip.on { background: #2f6bff; color: #fff; }
+.desc { background: #f2f4f8; border-radius: 12rpx; padding: 16rpx 20rpx; font-size: 28rpx; }
+
+/* 保存 */
+.save { border-radius: 16rpx; font-weight: 600; margin-bottom: 26rpx; }
+
+/* 最近流水 */
+.txn { display: flex; align-items: center; padding: 16rpx 0; border-bottom: 1rpx solid #f0f2f6; }
+.txn:last-child { border-bottom: none; }
+.t-icon { font-size: 36rpx; width: 56rpx; text-align: center; }
+.t-mid { flex: 1; margin-left: 10rpx; min-width: 0; }
+.t-title { font-size: 28rpx; color: #1f2430; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-sub { font-size: 22rpx; color: #8a94a6; margin-top: 4rpx; }
+.t-amt { font-size: 30rpx; font-weight: 700; }
+.income { color: #10ac84; }
+.expense { color: #2f6bff; }

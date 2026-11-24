@@ -3,7 +3,7 @@
 -- transactions.embedding 一列可承载向量; 故新增统一上下文表, 避免给
 -- budgets 逐表加向量列。流水摘要仍按设计写入 transactions.embedding。
 --
--- 维度: text-embedding-3-small = 1536; 若切 bge-m3 改为 1024 并重建 embedding 数据。
+-- 维度: embed-3 = 1024(默认); 换模型务必同步改维度并重建 embedding 数据。
 
 CREATE TABLE IF NOT EXISTS user_context (
     id          BIGSERIAL PRIMARY KEY,
@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS user_context (
     source      TEXT   NOT NULL CHECK (source IN ('budget', 'preference', 'note')),
     ref_id      BIGINT,                          -- source=budget 时指向 budgets.id
     content     TEXT   NOT NULL,                 -- 带 [标签] 前缀的可读摘要, 检索后直接注入 Prompt
-    embedding   vector(1536),
+    embedding   vector(1024),
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

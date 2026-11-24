@@ -1,0 +1,77 @@
+<scroll-view class="page" scroll-y>
+  <view wx:if="{{error}}" class="err-tip">{{error}}</view>
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+
+  <!-- 月份切换 -->
+  <view class="month-bar">
+    <view class="month-btn" data-step="-1" bindtap="shiftMonth">‹ 上月</view>
+    <view class="month">{{month}}</view>
+    <view class="month-btn" data-step="1" bindtap="shiftMonth">下月 ›</view>
+  </view>
+
+  <!-- 收支总览 -->
+  <view wx:if="{{summary}}" class="card nums">
+    <view class="num">
+      <view class="v income">¥{{summary.income}}</view><view class="k">收入</view>
+    </view>
+    <view class="num">
+      <view class="v expense">¥{{summary.expense}}</view><view class="k">支出</view>
+    </view>
+    <view class="num">
+      <view class="v {{summary.net >= 0 ? 'income' : 'expense'}}">¥{{summary.net}}</view>
+      <view class="k">结余</view>
+    </view>
+  </view>
+
+  <!-- 分类环形图 + 各类型总和 -->
+  <view class="card" wx:if="{{summary}}">
+    <view class="card-title">支出构成</view>
+    <view class="chart-box">
+      <ec-canvas id="pie" canvas-id="pie-canvas" ec="{{ecPie}}"></ec-canvas>
+    </view>
+    <view class="legend" wx:if="{{summary.by_category.length}}">
+      <view class="lg" wx:for="{{summary.by_category}}" wx:key="category">
+        <view class="dot" style="background: {{item.is_income ? '#10ac84' : '#2f6bff'}}"></view>
+        <text class="lg-name">{{item.category}}{{item.is_income ? ' · 收入' : ''}}</text>
+        <text class="lg-val">¥{{item.total}}</text>
+        <text class="lg-pct">{{item.pct}}%</text>
+      </view>
+    </view>
+    <view wx:else class="empty">本月还没有记录</view>
+  </view>
+
+  <!-- 预算(可折叠): 达成进度 + 设置 -->
+  <view class="card">
+    <view class="b-toggle" bindtap="toggleBudget">
+      <text class="card-title no-mb">月度预算</text>
+      <text class="toggle-txt">{{budgetOpen ? '收起 ▲' : (budgetRows.length ? budgetRows.length + ' 项 ▼' : '未设置 ▼')}}</text>
+    </view>
+
+    <block wx:if="{{budgetOpen}}">
+      <view class="budget" wx:for="{{budgetRows}}" wx:key="id">
+        <view class="b-head">
+          <text class="b-cat">{{item.category == 'ALL' ? '总预算' : item.category}}</text>
+          <text class="b-amt">{{item.spent || 0}} / {{item.amount}}</text>
+          <text class="b-del" data-id="{{item.id}}" bindtap="onDeleteBudget">删除</text>
+        </view>
+        <view class="bar-track" wx:if="{{item.period == 'monthly'}}">
+          <view class="bar-fill {{item.overspent ? 'over' : ''}}"
+                style="width: {{item.budget ? (item.spent / item.budget * 100 > 100 ? 100 : item.spent / item.budget * 100) : 0}}%"></view>
+        </view>
+        <view class="b-foot" wx:if="{{item.period == 'monthly'}}">
+          <text wx:if="{{item.overspent}}" class="over">已超支 ¥{{-item.remaining}}</text>
+          <text wx:else>剩余 ¥{{item.remaining}}</text>
+        </view>
+      </view>
+      <view wx:if="{{!budgetRows.length}}" class="empty-sm">还没设置过预算</view>
+
+      <view class="form">
+        <picker class="fpick" range="{{catOptions}}" value="{{catIndex}}" bindchange="onCatPick">
+          <view class="pick">{{catOptions[catIndex]}}</view>
+        </picker>
+        <input class="famt" type="digit" placeholder="金额(元)" value="{{amountInput}}" bindinput="onAmountInput"/>
+        <button class="fsave" size="mini" type="primary" bindtap="onSaveBudget">保存</button>
+      </view>
+    </block>
+  </view>
+</scroll-view>

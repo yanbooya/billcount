@@ -5,7 +5,8 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from app.core.deps import get_current_user
-from app.services import stats_service as ss
+from app.schemas.review import ReviewIn, ReviewOut
+from app.services import review_service, stats_service as ss
 
 router = APIRouter(prefix="/stats", tags=["stats"])
 
@@ -43,3 +44,23 @@ async def month_trend(
     expense = await request.app.state.stats_store.trend_data(user_id, start)
     income = await request.app.state.stats_store.trend_data(user_id, start, income=True)
     return ss.build_trend(f"{start:%Y-%m}", months, expense, income)
+
+
+@router.post("/review", response_model=ReviewOut)
+async def monthly_review(
+    body: ReviewIn,
+    request: Request,
+    user_id: int = Depends(get_current_user),
+):
+    """月度消费 AI 点评(结构化 JSON 卡片, 一次生成)。
+
+    数字全部来自上面的确定性统计; LLM 只写评述, 未溯源数字会被审计拦下
+    (status=fallback 时前端退化为纯数字卡)。身份只认 JWT, body 伪造无效。
+    """
+    month = (body.month or "").strip() or ss.current_month()
+    try:
+        ss.parse_month(month)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    return await review_service.generate_review(
+        user_id, month, stats_store=request.app.state.stats_store)

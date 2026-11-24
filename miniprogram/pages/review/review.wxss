@@ -1,0 +1,34 @@
+.page { min-height: 100vh; background: #f4f5f7; padding: 20rpx 24rpx 60rpx; box-sizing: border-box; }
+.err-tip { color: #d43c33; font-size: 26rpx; padding: 12rpx 0; }
+
+.month-bar { display: flex; align-items: center; justify-content: space-between; padding: 10rpx 6rpx; }
+.month { font-size: 32rpx; font-weight: 600; color: #1f2430; }
+.month-btn { font-size: 26rpx; color: #2f6bff; padding: 8rpx 20rpx; }
+
+.gen { border-radius: 16rpx; font-weight: 600; margin-bottom: 24rpx; }
+
+.card { background: #fff; border-radius: 20rpx; padding: 28rpx 24rpx; margin-bottom: 22rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.04); }
+
+/* 分数带 */
+.score-row { display: flex; align-items: center; margin-bottom: 22rpx; }
+.score { width: 150rpx; height: 150rpx; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-size: 56rpx; font-weight: 800; color: #fff; flex-shrink: 0; }
+.score.good { background: #10ac84; }
+.score.mid { background: #2f6bff; }
+.score.bad { background: #ff9f43; }
+.score-side { flex: 1; margin-left: 24rpx; }
+.score-tag { font-size: 22rpx; color: #8a94a6; }
+.verdict { font-size: 30rpx; font-weight: 600; color: #1f2430; margin-top: 8rpx; line-height: 1.5; }
+
+/* 分项 */
+.item { padding: 16rpx 0; border-top: 1rpx solid #f0f2f6; }
+.it-title { font-size: 26rpx; font-weight: 600; color: #2f6bff; }
+.it-text { font-size: 26rpx; color: #4a5468; margin-top: 6rpx; line-height: 1.6; }
+
+.facts-line { font-size: 22rpx; color: #8a94a6; margin-top: 18rpx; text-align: center; }
+
+.empty-tip { font-size: 28rpx; color: #5b6577; line-height: 1.7; text-align: center; padding: 20rpx 0; }
+.hint { font-size: 24rpx; color: #98a1b3; text-align: center; margin-bottom: 24rpx; }
+
+.to-chat { text-align: center; font-size: 28rpx; color: #2f6bff; padding: 20rpx 0; }
