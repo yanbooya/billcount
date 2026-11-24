@@ -1,0 +1,39 @@
+.page { min-height: 100vh; background: #f4f5f7; padding: 24rpx; box-sizing: border-box; }
+.err-tip { color: #d43c33; font-size: 26rpx; padding: 12rpx 0; }
+.loading { text-align: center; color: #98a1b3; font-size: 26rpx; padding: 60rpx 0; }
+
+.card { background: #fff; border-radius: 20rpx; padding: 32rpx 28rpx; margin-bottom: 22rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.04); }
+
+/* 未登录 */
+.login-card { text-align: center; padding: 60rpx 28rpx; }
+.logo { font-size: 90rpx; }
+.app-name { font-size: 40rpx; font-weight: 800; color: #1f2430; margin-top: 12rpx; }
+.app-sub { font-size: 26rpx; color: #8a94a6; margin: 12rpx 0 40rpx; }
+.wx-login { background: #10ac84; color: #fff; border-radius: 16rpx; font-size: 32rpx; font-weight: 600; }
+.mini-tip { font-size: 22rpx; color: #98a1b3; margin-top: 20rpx; }
+
+/* 资料头 */
+.prof { text-align: center; }
+.avatar-btn { width: 160rpx; height: 160rpx; padding: 0; background: none; line-height: 1;
+  border-radius: 50%; overflow: hidden; margin: 0 auto; }
+.avatar-btn::after { border: none; }
+.avatar { width: 160rpx; height: 160rpx; border-radius: 50%; background: #f0f2f6; }
+.avatar.ph { display: flex; align-items: center; justify-content: center; font-size: 60rpx;
+  color: #c3c9d6; background: #f0f2f6; }
+.p-name { font-size: 34rpx; font-weight: 700; color: #1f2430; margin-top: 18rpx; }
+.p-uid { font-size: 24rpx; color: #8a94a6; margin-top: 6rpx; }
+
+/* 表单 */
+.fld { display: flex; align-items: center; margin-bottom: 22rpx; }
+.lb { width: 100rpx; font-size: 26rpx; color: #5b6577; flex-shrink: 0; }
+.in { flex: 1; background: #f4f5f7; border-radius: 14rpx; padding: 16rpx 20rpx; font-size: 28rpx; }
+.hint-row { align-items: flex-start; }
+.hint-t { font-size: 24rpx; color: #98a1b3; line-height: 1.6; padding-top: 14rpx; }
+.save { background: #2f6bff; color: #fff; border-radius: 14rpx; font-size: 30rpx; font-weight: 600; }
+
+/* 账户信息 */
+.acct-row { display: flex; justify-content: space-between; font-size: 26rpx; color: #4a5468;
+  padding: 14rpx 0; border-bottom: 1rpx solid #f0f2f6; }
+.acct-row .mono { color: #8a94a6; font-size: 24rpx; }
+.logout { margin-top: 24rpx; background: #fdeede; color: #d43c33; border-radius: 14rpx; font-size: 30rpx; }

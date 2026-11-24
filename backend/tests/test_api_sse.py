@@ -18,11 +18,23 @@ from app.main import create_app
 class FakeUserStore:
     def __init__(self):
         self.by_openid: dict[str, int] = {}
+        self.profiles: dict[int, dict] = {}        # uid -> {nickname, avatar}
 
     async def get_or_create(self, openid: str) -> int:
         if openid not in self.by_openid:
             self.by_openid[openid] = len(self.by_openid) + 1
         return self.by_openid[openid]
+
+    async def get_profile(self, user_id):
+        if user_id not in self.by_openid.values():
+            return None
+        p = self.profiles.get(user_id, {})
+        return {"id": user_id, "nickname": p.get("nickname", ""),
+                "avatar": p.get("avatar", "")}
+
+    async def set_profile(self, user_id, *, nickname, avatar):
+        self.profiles[user_id] = {"nickname": nickname, "avatar": avatar}
+        return {"id": user_id, "nickname": nickname, "avatar": avatar}
 
 
 class FakeChatStore:

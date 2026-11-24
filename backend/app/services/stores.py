@@ -46,6 +46,29 @@ class UserStore:
             )
             return int(r.scalar_one())
 
+    async def get_profile(self, user_id: int) -> dict | None:
+        """只按 JWT 派生的 user_id 查询 —— 不存在返回 None。"""
+        from sqlalchemy import text as sqltext
+
+        async with _sm()() as s:
+            r = await s.execute(
+                sqltext("SELECT id, nickname, avatar FROM users WHERE id = :uid"),
+                {"uid": user_id},
+            )
+            row = r.mappings().first()
+            return dict(row) if row else None
+
+    async def set_profile(self, user_id: int, *, nickname: str, avatar: str) -> dict:
+        from sqlalchemy import text as sqltext
+
+        async with _sm()() as s, s.begin():
+            r = await s.execute(
+                sqltext("UPDATE users SET nickname = :n, avatar = :a WHERE id = :uid "
+                        "RETURNING id, nickname, avatar"),
+                {"uid": user_id, "n": nickname, "a": avatar},
+            )
+            return dict(r.mappings().one())
+
 
 class ChatStore:
     """会话与消息。session 归属校验内置在每条 SQL 里。"""

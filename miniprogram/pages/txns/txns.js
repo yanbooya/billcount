@@ -22,11 +22,13 @@ Page({
 
   async onLoad(q) {
     const n = new Date();
+    // navigateTo query 参数不会自动解码, 中文分类必须先 decodeURIComponent
+    const cat = q.category ? decodeURIComponent(q.category) : '';
     this.setData({
-      category: q.category || '',
+      category: cat,
       month: q.month || `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`,
     });
-    wx.setNavigationBarTitle({ title: (q.category || '') + ' · 明细' });
+    wx.setNavigationBarTitle({ title: cat ? cat + ' · 明细' : '分类明细' });
     try {
       await auth.ensureLogin();
       await this.load();

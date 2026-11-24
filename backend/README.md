@@ -14,6 +14,7 @@ docker compose up -d        # postgres16+pgvector (见项目根, 后续模块提
 psql "$DATABASE_URL" -f migrations/sql/0001_init.sql   # 五表最小集 + embedding/HNSW
 psql "$DATABASE_URL" -f migrations/sql/0002_user_context.sql
 psql "$DATABASE_URL" -f migrations/sql/0003_txn_account.sql
+psql "$DATABASE_URL" -f migrations/sql/0004_profile.sql    # users.avatar(「我的」页资料)
 
 .venv/Scripts/uvicorn app.main:app --reload --port 8000
 pytest tests -q             # 全离线单测(零网络零数据库), 145 项
@@ -35,6 +36,8 @@ START → intent_router ─┬─ structured_query → sql_agent 子图(rewrite�
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | POST | `/auth/login` | wx code（无 AppID 时用 `dev:<标识>`）→ JWT |
+| GET | `/auth/me` | 当前登录用户资料（昵称/头像；身份只认 JWT） |
+| PUT | `/auth/profile` | 保存微信头像/昵称（昵称截断清洗，头像须 data:image base64 且 <300KB） |
 | POST | `/chat/stream` | SSE：meta/progress/data/proposal/token/done/error |
 | POST | `/transactions/confirm` | 确认卡片落库（规则层唯一裁判） |
 | GET | `/transactions?category=&month=YYYY-MM` | 流水列表（可按分类精确、按月份北京口径区间过滤；强制 user_id） |
@@ -62,12 +65,12 @@ nginx 服务挂了 `profiles: ["proxy"]`，默认 `up -d` 不启动（联调期 
 `docker compose --profile proxy up -d`。
 
 注意：首次启动 migrations/sql 由 initdb.d 自动执行；数据卷已存在时需手动
-`docker compose exec -T db psql -U billcount -d billcount -f /docker-entrypoint-initdb.d/0001_init.sql`（依次 0002/0003）。
+`docker compose exec -T db psql -U billcount -d billcount -f /docker-entrypoint-initdb.d/0004_profile.sql`（新增迁移按序 0001→0004）。
 国内云服务器直连 api.openai.com 通常不通，OPENAI_BASE_URL 需配中转或国内兼容端点（换 embedding 模型务必同步改迁移里的向量维度）。
 
 ## 小程序端
 
-三栏 tabBar：`record` 记账（分类九宫格+金额，直连 /transactions/confirm）、`stats` 统计（echarts 环形图+分类总和+可折叠预算）、`review` AI 月度点评（/stats/review 结构化卡片）；聊天页 `chat`（SSE 打字机+确认卡片）从点评页「问 AI」进入。
+四栏 tabBar：`record` 记账（分类九宫格+金额，直连 /transactions/confirm）、`stats` 统计（echarts 环形图+分类总和+可折叠预算）、`review` AI 月度点评（/stats/review 结构化卡片）、`profile` 我的（微信一键登录/头像昵称资料/退出，走 /auth/me + /auth/profile）；聊天页 `chat`（SSE 打字机+确认卡片）从点评页「问 AI」进入。
 统计页点任一分类行进入 `txns` 分类明细页（`?category=&month=`，本月该类的逐笔流水，支持删除与弹层编辑 PUT，返回后统计页自动刷新）。
 字典与后端白名单同步于 `utils/dict.js` ↔ `app/services/txn_rules.py`。
 `ec-canvas/` 组件与 `echarts.js` 需存在（GitHub 直连受限时可走 `https://cdn.jsdelivr.net/gh/ecomfe/echarts-for-weixin@master/ec-canvas/<file>`）。

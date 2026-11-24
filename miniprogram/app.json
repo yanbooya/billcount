@@ -4,6 +4,7 @@
     "pages/stats/stats",
     "pages/review/review",
     "pages/txns/txns",
+    "pages/profile/profile",
     "pages/chat/chat"
   ],
   "tabBar": {
@@ -13,7 +14,8 @@
     "list": [
       { "pagePath": "pages/record/record", "text": "记账" },
       { "pagePath": "pages/stats/stats", "text": "统计" },
-      { "pagePath": "pages/review/review", "text": "AI点评" }
+      { "pagePath": "pages/review/review", "text": "AI点评" },
+      { "pagePath": "pages/profile/profile", "text": "我的" }
     ]
   },
   "window": {

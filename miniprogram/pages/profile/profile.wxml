@@ -1,0 +1,47 @@
+<view class="page">
+  <view wx:if="{{error}}" class="err-tip">{{error}}</view>
+
+  <!-- 未登录 -->
+  <view wx:if="{{loaded && !uid}}" class="login-card card">
+    <view class="logo">🧾</view>
+    <view class="app-name">AI 记账</view>
+    <view class="app-sub">登录后账单自动同步到云端</view>
+    <button class="wx-login" loading="{{logging}}" bindtap="doLogin">
+      微信一键登录
+    </button>
+    <view class="mini-tip">使用微信授权静默登录，无需填写账号密码</view>
+  </view>
+
+  <!-- 已登录 -->
+  <block wx:if="{{loaded && uid}}">
+    <view class="card prof">
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image wx:if="{{avatarPreview}}" class="avatar" src="{{avatarPreview}}" mode="aspectFill"/>
+        <view wx:else class="avatar ph">＋</view>
+      </button>
+      <view class="p-name">{{nickname || '未设置昵称'}}</view>
+      <view class="p-uid">用户 #{{uid}} · 已登录</view>
+    </view>
+
+    <view class="card form">
+      <view class="fld">
+        <text class="lb">昵称</text>
+        <input class="in" type="nickname" value="{{nickname}}"
+               placeholder="点击选择微信昵称或输入" bindinput="onNickname"/>
+      </view>
+      <view class="fld hint-row">
+        <text class="lb">头像</text>
+        <text class="hint-t">{{avatar ? '已选择，点上方头像可更换' : '点击上方圆形选择微信头像'}}</text>
+      </view>
+      <button class="save" loading="{{saving}}" bindtap="save">保存资料</button>
+    </view>
+
+    <view class="card acct">
+      <view class="acct-row"><text>服务器</text><text class="mono">{{server}}</text></view>
+      <view class="acct-row"><text>登录方式</text><text>微信授权 (JWT 7 天)</text></view>
+      <button class="logout" bindtap="doLogout">退出登录</button>
+    </view>
+  </block>
+
+  <view wx:if="{{!loaded}}" class="loading">加载中…</view>
+</view>
